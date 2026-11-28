@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>linur.expert</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: #0e0e0e; min-height: 100vh;
+    display: flex; align-items: center; justify-content: center;
+    color: #e6e6e6; padding: 20px;
+  }
+  .app {
+    background: #161616; border: 1px solid #262626;
+    border-radius: 3px; padding: 48px 44px;
+    max-width: 580px; width: 100%;
+    box-shadow: 0 24px 70px rgba(0,0,0,0.7);
+  }
+  header { border-bottom: 1px solid #262626; padding-bottom: 22px; margin-bottom: 30px; }
+  header h1 { font-size: 1.5rem; font-weight: 400; letter-spacing: 0.1em; color: #c9a96e; margin-bottom: 6px; }
+  .subtitle { font-size: 0.8rem; color: #5c5c5c; letter-spacing: 0.05em; }
+  .screen { display: none; }
+  .screen.active { display: block; }
+
+  .text { font-size: 0.92rem; color: #9a9a9a; line-height: 1.75; margin-bottom: 20px; }
+  .warning-box {
+    background: rgba(201,169,110,0.05);
+    border-left: 3px solid #c9a96e;
+    padding: 15px;
+    margin-bottom: 25px;
+    border-radius: 2px;
+    font-size: 0.85rem;
+    color: #d8d8d8;
+    line-height: 1.6;
+  }
+  .warning-box ul { margin-top: 8px; margin-left: 20px; color: #9a9a9a; }
+  .warning-box li { margin-bottom: 4px; }
+
+  .question-text { font-size: 1.15rem; color: #d8d8d8; line-height: 1.65; margin-bottom: 30px; min-height: 54px; }
+  .answers { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn {
+    background: transparent; color: #c9a96e; border: 1px solid #333;
+    padding: 11px 26px; border-radius: 2px; font-size: 0.82rem;
+    font-family: inherit; letter-spacing: 0.05em; cursor: pointer;
+    transition: border-color 0.2s, color 0.2s, background 0.2s, opacity 0.2s;
+  }
+  .btn:hover:not(:disabled) { border-color: #c9a96e; color: #e0c88a; background: rgba(201,169,110,0.04); }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn.primary { color: #0e0e0e; background: #c9a96e; border-color: #c9a96e; }
+  .btn.primary:hover:not(:disabled) { background: #d4b87a; }
+  .progress-track { height: 2px; background: #262626; margin-bottom: 26px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #c9a96e; width: 0; transition: width 0.4s ease; }
+  .result-word { font-size: 1.9rem; color: #c9a96e; letter-spacing: 0.05em; margin: 14px 0 20px; font-weight: 400; }
+  .result-note { font-size: 0.8rem; color: #5c5c5c; margin-bottom: 30px; }
+  .stat-line { font-size: 0.75rem; color: #4a4a4a; letter-spacing: 0.04em; margin-top: 20px; }
+  .error { color: #b85c5c; font-size: 0.85rem; line-height: 1.6; }
+  .result-word.fail { color: #b85c5c; font-size: 1.3rem; }
+
+  .wiki-photo-wrap {
+    margin: 18px 0 24px;
+    border-radius: 4px;
+    overflow: hidden;
+    background: #0e0e0e;
+    border: 1px solid #262626;
+    display: none;
+  }
+  .wiki-photo-wrap.visible { display: block; }
+  .wiki-photo-wrap img {
+    width: 100%;
+    height: auto;
+    max-height: 280px;
+    object-fit: cover;
+    display: block;
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>linur.expert</h1>
+    <p class="subtitle">Интеллектуальная игра в слова</p>
+  </header>
+
+  <main>
+    <section id="screen-start" class="screen active">
+      <div class="warning-box">
+        <b>Важно:</b> Программа угадывает примерно <b>65%</b> слов.<br>
+        <b>Программа НЕ сможет угадать:</b>
+        <ul>
+          <li>Названия (мультфильмов, фильмов, игр, брендов и т.д.)</li>
+          <li>Слова, которых нет в её словаре (очень редкие или специфичные)</li>
+          <li>Цензурные, нецензурные или оскорбительные слова</li>
+        </ul>
+      </div>
+
+      <p class="text">
+        Загадайте слово. Система будет задавать уточняющие вопросы,
+        пока не определит его или пока не исчерпает лимит (50 вопросов).
+      </p>
+      <button id="btn-start" class="btn primary">Начать</button>
+      <p class="stat-line" id="start-stat"></p>
+    </section>
+
+    <section id="screen-question" class="screen">
+      <div class="progress-track"><div class="progress-fill" id="question-progress"></div></div>
+      <p class="question-text" id="question-text"></p>
+      <div class="answers">
+        <button class="btn answer-btn" data-answer="yes">Да</button>
+        <button class="btn answer-btn" data-answer="no">Нет</button>
+        <button class="btn answer-btn" data-answer="unknown">Не знаю</button>
+      </div>
+      <p class="stat-line" id="question-stat"></p>
+    </section>
+
+    <section id="screen-result" class="screen">
+      <p class="text" id="result-label">Предположительно, вы загадали:</p>
+      <p class="result-word" id="result-word"></p>
+      
+      <div class="wiki-photo-wrap" id="wiki-photo-wrap">
+        <img id="wiki-photo" src="" alt="">
+      </div>
+
+      <p class="result-note" id="result-note"></p>
+      <button id="btn-restart" class="btn">Новый сеанс</button>
+    </section>
+  </main>
+</div>
+
+<script src="вопросы.js"></script>
+<script src="словарь.js"></script>
+
+<script>
+const MAX_QUESTIONS = 50;
+const MIN_QUESTIONS = 5;
+const SURRENDER_CONFIDENCE = 75;
+
+const DARK_ABSTRACT_WORDS = new Set([
+  'смерть', 'война', 'гнев', 'страх', 'грусть', 'ложь', 'болезнь', 'боль',
+  'смертный', 'убийство', 'катастрофа', 'трагедия', 'зло', 'ненависть',
+  'кровь', 'оружие'
+]);
+
+// ============================================================
+// ИЕРАРХИЯ ПРИЗНАКОВ (родитель → дети)
+// ============================================================
+const FEATURE_HIERARCHY = {
+  'электроника': [
+    'экран', 'кнопки', 'сенсор', 'аккумулятор', 'зарядка', 'интернет',
+    'умное', 'гаджет', 'робот', 'камера', 'микрофон', 'динамик',
+    'процессор', 'память-тех', 'питание', 'проводной', 'беспроводной',
+    'видео', 'звук-тех', 'сигнал', 'связь'
+  ],
+  'живое': [
+    'животное', 'растение', 'человек', 'дышит', 'издаёт-звуки-деталь',
+    'двигается-сам', 'растёт-деталь', 'млекопитающее', 'птица',
+    'насекомое', 'рыба-жив', 'хищник', 'травоядное', 'домашнее',
+    'перья', 'крылья', 'клюв', 'хвост', 'шерсть-жив', 'с-рогами',
+    'четыре-ноги', 'пушистое', 'колючий', 'часть-тела', 'кровь',
+    'мясное', 'опора', 'видит', 'запах', 'вкус', 'мозг', 'сердце'
+  ],
+  'транспорт': [
+    'едет', 'летит', 'плывёт', 'рельсы', 'колёса', 'мотор', 'пассажиры',
+    'наземный', 'подземный', 'водный', 'воздушный', 'общественное',
+    'личное', 'груз', 'резина', 'водитель'
+  ],
+  'мебель': [
+    'сидят', 'спят', 'хранят', 'мягкая-меб', 'деревянная', 'гостиная',
+    'спальная', 'набивка', 'для-хранения', 'кровать', 'стул', 'стол',
+    'шкаф', 'диван', 'кресло', 'полка', 'табурет', 'комод', 'пуф'
+  ],
+  'одежда': [
+    'на-тело', 'на-ноги', 'на-голову', 'верхнее', 'греет-тело',
+    'защищает-от-воды', 'зимнее', 'спортивное', 'праздничное',
+    'повседневное', 'кожа', 'шерсть', 'хлопок', 'ткань', 'надевают-на-себя',
+    'застёгивается', 'ремень', 'носки', 'шапка', 'куртка', 'джинсы',
+    'футболка', 'платье', 'рубашка'
+  ],
+  'съедобное': [
+    'сладкое', 'кислое', 'острый-вкус', 'горячее-еда', 'мясное',
+    'молочное', 'жидкое', 'прозрачное', 'мучное', 'крупа', 'фрукт',
+    'ягода', 'овощ', 'напиток', 'еда-процесс', 'для-еды', 'для-питья',
+    'для-готовки', 'кухонная', 'тарелка', 'чашка', 'ложка', 'вилка',
+    'кастрюля', 'сковорода'
+  ],
+  'природа': [
+    'водоём', 'течёт', 'рельеф', 'ландшафт', 'погода', 'небо', 'космос',
+    'земля', 'камень', 'дерево', 'цветок-призн', 'трава', 'лес',
+    'гора', 'река', 'море', 'озеро', 'поле', 'лес-прир', 'гора-прир',
+    'река-прир', 'поле-прир', 'остров-прир', 'берег-прир'
+  ],
+  'инструмент': [
+    'режет', 'пилит', 'крутит', 'забивает', 'копает', 'острый',
+    'тяжёлый', 'режет-деталь', 'вкручивает', 'фиксирует', 'открывает',
+    'молоток', 'отвёртка', 'пила', 'ножницы', 'игла', 'ключ',
+    'лопата', 'грабли', 'линейка', 'рулетка'
+  ]
+};
+
+// Признаки, которые точно относятся к природе
+const NATURE_FEATURES = [
+  'природа', 'живое', 'животное', 'растение', 'вода-явл', 'небо',
+  'погода', 'космос', 'земля', 'камень', 'рельеф', 'ландшафт', 'дерево'
+];
+
+let questions = [];
+let words = [];
+let candidates = [];
+let askedFeatures = new Set();
+let blockedFeatures = new Set();
+let answeredCount = 0;
+let currentFeature = null;
+let firstQuestionAsked = false;
+
+const imageCache = {};
+let preloadStarted = false;
+
+const $ = id => document.getElementById(id);
+const screens = {
+  start: $('screen-start'),
+  question: $('screen-question'),
+  result: $('screen-result'),
+};
+
+function showScreen(name) {
+  Object.values(screens).forEach(s => s.classList.remove('active'));
+  screens[name].classList.add('active');
+}
+
+function findQuestionsArray() {
+  for (const n of ['QUESTIONS', 'ВОПРОСЫ', 'Q']) {
+    if (typeof window[n] !== 'undefined' && Array.isArray(window[n])) return window[n];
+  }
+  return null;
+}
+function findWordsArray() {
+  for (const n of ['WORDS', 'DICTIONARY', 'СЛОВА', 'СЛОВАРЬ']) {
+    if (typeof window[n] !== 'undefined' && Array.isArray(window[n])) return window[n];
+  }
+  return null;
+}
+
+function init() {
+  const qArr = findQuestionsArray();
+  const wArr = findWordsArray();
+
+  if (!qArr || !wArr) {
+    $('start-stat').innerHTML = '<span class="error">Ошибка загрузки данных.</span>';
+    $('btn-start').disabled = true;
+    return;
+  }
+
+  questions = qArr;
+  words = wArr.map(w => ({
+    name: w.name,
+    features: new Set(Array.isArray(w.features) ? w.features : [])
+  }));
+
+  const qSet = new Set(questions.map(q => q.feature));
+  const badFeatures = new Set();
+  words.forEach(w => {
+    w.features.forEach(f => { if (!qSet.has(f)) badFeatures.add(f); });
+  });
+  const noText = questions.filter(q => !q.text || !q.feature);
+
+  let stat = 'Слов: ' + words.length + '. Вопросов: ' + questions.length + '.';
+  if (noText.length) stat += ' Вопросов без текста: ' + noText.length + '.';
+  if (badFeatures.size) {
+    stat += ' Несогласованных признаков: ' + badFeatures.size + '.';
+  } else {
+    stat += ' Все признаки согласованы.';
+  }
+  $('start-stat').textContent = stat;
+
+  $('btn-start').addEventListener('click', startGame);
+  document.querySelectorAll('.answer-btn').forEach(btn => {
+    btn.addEventListener('click', () => answer(btn.dataset.answer));
+  });
+  $('btn-restart').addEventListener('click', () => {
+    showScreen('start');
+    hideWikiPhoto();
+  });
+}
+
+function startGame() {
+  candidates = words.map(w => ({ word: w, prob: 1 / words.length }));
+  askedFeatures.clear();
+  blockedFeatures.clear();
+  answeredCount = 0;
+  currentFeature = null;
+  firstQuestionAsked = false;
+  preloadStarted = false;
+  hideWikiPhoto();
+  showScreen('question');
+  nextQuestion();
+}
+
+// ============================================================
+// ВЫБОР ВОПРОСА С РАНДОМИЗАЦИЕЙ
+// ============================================================
+function pickBestQuestion() {
+  const remaining = candidates.filter(c => c.prob > 1e-6);
+  if (remaining.length <= 1) return null;
+
+  const activeFeatures = new Set();
+  for (const c of remaining) {
+    if (c.word.features) {
+      c.word.features.forEach(f => activeFeatures.add(f));
+    }
+  }
+
+  const scored = [];
+
+  for (const q of questions) {
+    if (!q.feature || askedFeatures.has(q.feature)) continue;
+    if (!activeFeatures.has(q.feature)) continue;
+    if (blockedFeatures.has(q.feature)) continue;
+
+    let yesW = 0, noW = 0;
+    for (const c of remaining) {
+      const has = c.word.features.has(q.feature);
+      if (has) yesW += c.prob;
+      else noW += c.prob;
+    }
+
+    if (yesW < 1e-9 || noW < 1e-9) continue;
+
+    const total = yesW + noW;
+    const pYes = yesW / total;
+    const pNo = noW / total;
+    const entropy = -(pYes * Math.log2(pYes) + pNo * Math.log2(pNo));
+
+    const bonus = answeredCount < 10 ? 0.05 * Math.min(yesW, noW) : 0;
+    const score = entropy + bonus;
+
+    scored.push({ q, score });
+  }
+
+  if (scored.length === 0) return null;
+
+  scored.sort((a, b) => b.score - a.score);
+
+  const topN = Math.min(5, scored.length);
+  const top = scored.slice(0, topN);
+  const randomIndex = Math.floor(Math.random() * top.length);
+  
+  return top[randomIndex].q;
+}
+
+function nextQuestion() {
+  if (answeredCount >= MAX_QUESTIONS) {
+    showResult('Исчерпан лимит вопросов (50).');
+    return;
+  }
+
+  if (!firstQuestionAsked) {
+    currentFeature = 'природа';
+    $('question-text').textContent = 'Это природный объект?';
+    $('question-progress').style.width = '0%';
+    $('question-stat').textContent = 'Вопрос 1 из ' + MAX_QUESTIONS +
+      ' · кандидатов: ' + candidates.filter(c => c.prob > 1e-6).length;
+    firstQuestionAsked = true;
+    return;
+  }
+
+  const leader = getLeader();
+  if (leader && answeredCount >= MIN_QUESTIONS) {
+    const conf = leader.prob * 100;
+    const closeCount = candidates.filter(c => c.prob > 0.01).length;
+    
+    if (conf >= SURRENDER_CONFIDENCE && closeCount <= 3) {
+      startPhotoPreload();
+      showResult('Уверенность достаточна.');
+      return;
+    }
+  }
+
+  const questionsLeft = MAX_QUESTIONS - answeredCount;
+  if (questionsLeft <= 5) {
+    startPhotoPreload();
+  }
+
+  const q = pickBestQuestion();
+  if (!q) {
+    if (leader && leader.prob > 0.3) {
+      showResult('Больше нет различающих вопросов.');
+    } else {
+      showFailResult();
+    }
+    return;
+  }
+
+  currentFeature = q.feature;
+  $('question-text').textContent = q.text;
+  $('question-progress').style.width = Math.round((answeredCount / MAX_QUESTIONS) * 100) + '%';
+  $('question-stat').textContent = 'Вопрос ' + (answeredCount + 1) + ' из ' + MAX_QUESTIONS +
+    ' · кандидатов: ' + candidates.filter(c => c.prob > 1e-6).length;
+}
+
+function answer(value) {
+  if (!currentFeature) return;
+
+  askedFeatures.add(currentFeature);
+  answeredCount++;
+
+  if (currentFeature === 'природа' && answeredCount === 1) {
+    for (const c of candidates) {
+      const isNature = Array.from(c.word.features).some(f => NATURE_FEATURES.includes(f));
+      
+      if (value === 'yes') {
+        c.prob *= isNature ? 0.95 : 0.02;
+      } else if (value === 'no') {
+        c.prob *= isNature ? 0.02 : 0.95;
+      } else {
+        c.prob *= 0.55;
+      }
+    }
+    
+    const sum = candidates.reduce((s, c) => s + c.prob, 0);
+    if (sum > 0) candidates.forEach(c => { c.prob /= sum; });
+    
+    currentFeature = null;
+    nextQuestion();
+    return;
+  }
+
+  if (value === 'no' && FEATURE_HIERARCHY[currentFeature]) {
+    FEATURE_HIERARCHY[currentFeature].forEach(child => {
+      blockedFeatures.add(child);
+    });
+  }
+
+  if (value === 'yes' && FEATURE_HIERARCHY[currentFeature]) {
+    FEATURE_HIERARCHY[currentFeature].forEach(child => {
+      blockedFeatures.delete(child);
+    });
+  }
+
+  for (const c of candidates) {
+    const has = c.word.features.has(currentFeature);
+    if (value === 'yes') {
+      c.prob *= has ? 0.9 : 0.1;
+    } else if (value === 'no') {
+      c.prob *= has ? 0.1 : 0.9;
+    } else {
+      c.prob *= 0.55;
+    }
+  }
+
+  const sum = candidates.reduce((s, c) => s + c.prob, 0);
+  if (sum > 0) candidates.forEach(c => { c.prob /= sum; });
+
+  currentFeature = null;
+  nextQuestion();
+}
+
+function getLeader() {
+  const sorted = candidates.slice().sort((a, b) => b.prob - a.prob);
+  if (sorted.length === 0) return null;
+  
+  let topProb = sorted[0].prob;
+  let topCandidates = sorted.filter(c => Math.abs(c.prob - topProb) < 1e-6);
+
+  return topCandidates[0];
+}
+
+function showFailResult() {
+  $('result-label').textContent = 'К сожалению, я не смог угадать ваше слово.';
+  $('result-word').textContent = '—';
+  $('result-word').className = 'result-word fail';
+  $('result-note').textContent =
+    'Возможно, этого слова нет в моём словаре, ' +
+    'или вы ответили так, что я запутался. ' +
+    'Задано вопросов: ' + answeredCount + '.';
+  hideWikiPhoto();
+  showScreen('result');
+}
+
+function showResult(reason) {
+  const leader = getLeader();
+  const conf = leader ? Math.round(leader.prob * 100) : 0;
+  const wordName = leader ? leader.word.name : '—';
+
+  $('result-word').className = 'result-word';
+  $('result-word').textContent = wordName;
+  
+  let finalReason = reason;
+  if (reason.includes('Больше нет') && conf < 50) {
+    finalReason = 'Я не до конца уверен, но думаю это оно.';
+  }
+
+  $('result-note').textContent =
+    finalReason + ' Уверенность: ' + conf + '%. ' +
+    'Задано вопросов: ' + answeredCount + '.';
+
+  showScreen('result');
+
+  if (leader && !DARK_ABSTRACT_WORDS.has(wordName)) {
+    showPhoto(wordName);
+  } else {
+    hideWikiPhoto();
+  }
+}
+
+// ============================================================
+// ФОТО
+// ============================================================
+async function fetchWikiImage(wordName) {
+  const fullWord = wordName.replace(/-/g, ' ');
+  let url = `https://ru.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(fullWord)}`;
+  
+  try {
+    let res = await fetch(url);
+    if (res.ok) {
+      let data = await res.json();
+      let img = data.thumbnail?.source || data.originalimage?.source;
+      if (img) return img;
+    }
+  } catch (e) {}
+
+  const parts = wordName.split('-');
+  if (parts.length > 1) {
+    const baseWord = parts[0].trim();
+    url = `https://ru.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(baseWord)}`;
+    try {
+      let res = await fetch(url);
+      if (res.ok) {
+        let data = await res.json();
+        let img = data.thumbnail?.source || data.originalimage?.source;
+        if (img) return img;
+      }
+    } catch (e) {}
+  }
+
+  return null;
+}
+
+function startPhotoPreload() {
+  if (preloadStarted) return;
+  preloadStarted = true;
+  
+  const sorted = candidates.slice().sort((a, b) => b.prob - a.prob);
+  const top = sorted.slice(0, 5);
+  
+  top.forEach(async c => {
+    const wordName = c.word.name;
+    if (DARK_ABSTRACT_WORDS.has(wordName)) return;
+    if (imageCache[wordName]) return;
+    
+    const imageUrl = await fetchWikiImage(wordName);
+    if (imageUrl) {
+      imageCache[wordName] = imageUrl;
+      const img = new Image();
+      img.src = imageUrl;
+    }
+  });
+}
+
+async function showPhoto(wordName) {
+  const wrap = $('wiki-photo-wrap');
+  const img = $('wiki-photo');
+  
+  if (imageCache[wordName]) {
+    img.src = imageCache[wordName];
+    img.style.display = 'block';
+    wrap.classList.add('visible');
+    return;
+  }
+  
+  const imageUrl = await fetchWikiImage(wordName);
+  if (!imageUrl) return;
+  
+  imageCache[wordName] = imageUrl;
+  img.src = imageUrl;
+  img.style.display = 'block';
+  wrap.classList.add('visible');
+}
+
+function hideWikiPhoto() {
+  const wrap = $('wiki-photo-wrap');
+  wrap.classList.remove('visible');
+  $('wiki-photo').src = '';
+  $('wiki-photo').style.display = 'none';
+}
+
+init();
+</script>
+</body>
+</html>
