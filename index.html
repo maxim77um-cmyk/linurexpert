@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>linur.expert</title>
+<title>linur.expert — игра, угадывающая слова</title>
+<meta name="description" content="Бесплатная игра, которая угадывает загаданное вами слово за 50 вопросов. Проверьте, сможет ли она угадать ваше!">
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
@@ -15,63 +16,32 @@
   .app {
     background: #161616; border: 1px solid #262626;
     border-radius: 3px; padding: 48px 44px;
-    max-width: 580px; width: 100%;
+    max-width: 620px; width: 100%;
     box-shadow: 0 24px 70px rgba(0,0,0,0.7);
     position: relative;
   }
-  
-  /* Полоска с токенами */
-  .token-bar {
-    position: absolute; top: 18px; right: 18px;
-    display: flex; align-items: center; gap: 7px;
-    background: #1f1f1f; border: 1px solid #333; border-radius: 999px;
-    padding: 6px 14px 6px 8px; font-size: 0.82rem; color: #e6e6e6;
-    box-shadow: 0 4px 14px rgba(0,0,0,0.4);
-  }
-  .token-bar img { width: 22px; height: 22px; display: block; }
-  .token-bar .token-count { font-weight: 600; color: #c9a96e; }
-
   header { border-bottom: 1px solid #262626; padding-bottom: 22px; margin-bottom: 30px; }
   header h1 { font-size: 1.5rem; font-weight: 400; letter-spacing: 0.1em; color: #c9a96e; margin-bottom: 6px; }
   .subtitle { font-size: 0.8rem; color: #5c5c5c; letter-spacing: 0.05em; }
   .screen { display: none; }
   .screen.active { display: block; }
-
+  
   .text { font-size: 0.92rem; color: #9a9a9a; line-height: 1.75; margin-bottom: 20px; }
-  .warning-box {
-    background: rgba(201,169,110,0.05); border-left: 3px solid #c9a96e;
-    padding: 15px; margin-bottom: 25px; border-radius: 2px;
-    font-size: 0.85rem; color: #d8d8d8; line-height: 1.6;
-  }
+  .warning-box { background: rgba(201,169,110,0.05); border-left: 3px solid #c9a96e; padding: 15px; margin-bottom: 25px; border-radius: 2px; font-size: 0.85rem; color: #d8d8d8; line-height: 1.6; }
   .warning-box ul { margin-top: 8px; margin-left: 20px; color: #9a9a9a; }
   .warning-box li { margin-bottom: 4px; }
 
   .question-text { font-size: 1.15rem; color: #d8d8d8; line-height: 1.65; margin-bottom: 30px; min-height: 54px; }
   .answers { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-  
   .btn {
     background: transparent; color: #c9a96e; border: 1px solid #333;
     padding: 11px 26px; border-radius: 2px; font-size: 0.82rem;
-    font-family: inherit; letter-spacing: 0.05em; cursor: pointer;
-    transition: border-color 0.2s, color 0.2s, background 0.2s, opacity 0.2s;
+    font-family: inherit; letter-spacing: 0.05em; cursor: pointer; transition: 0.2s;
   }
   .btn:hover:not(:disabled) { border-color: #c9a96e; color: #e0c88a; background: rgba(201,169,110,0.04); }
   .btn:disabled { opacity: 0.4; cursor: not-allowed; }
   .btn.primary { color: #0e0e0e; background: #c9a96e; border-color: #c9a96e; }
   .btn.primary:hover:not(:disabled) { background: #d4b87a; }
-
-  /* Голубая кнопка и промокоды */
-  .btn-blue { background: #3aa8e0; color: #06131c; border: 1px solid #3aa8e0; font-weight: 600; }
-  .btn-blue:hover:not(:disabled) { background: #5cbdf0; border-color: #5cbdf0; }
-  
-  .promo-box { display: flex; gap: 10px; margin-top: 15px; margin-bottom: 10px; }
-  .promo-box input {
-    background: #111; border: 1px solid #333; color: #fff; padding: 10px 15px;
-    border-radius: 2px; font-family: inherit; font-size: 0.85rem; width: 100%;
-    outline: none; transition: border-color 0.2s;
-  }
-  .promo-box input:focus { border-color: #c9a96e; }
-
   .progress-track { height: 2px; background: #262626; margin-bottom: 26px; overflow: hidden; }
   .progress-fill { height: 100%; background: #c9a96e; width: 0; transition: width 0.4s ease; }
   .result-word { font-size: 1.9rem; color: #c9a96e; letter-spacing: 0.05em; margin: 14px 0 20px; font-weight: 400; }
@@ -80,49 +50,30 @@
   .error { color: #b85c5c; font-size: 0.85rem; line-height: 1.6; }
   .result-word.fail { color: #b85c5c; font-size: 1.3rem; }
 
-  .wiki-photo-wrap {
-    margin: 18px 0 24px; border-radius: 4px; overflow: hidden;
-    background: #0e0e0e; border: 1px solid #262626; display: none;
-  }
+  .wiki-photo-wrap { margin: 18px 0 24px; border-radius: 4px; overflow: hidden; background: #0e0e0e; border: 1px solid #262626; display: none; }
   .wiki-photo-wrap.visible { display: block; }
   .wiki-photo-wrap img { width: 100%; height: auto; max-height: 280px; object-fit: cover; display: block; }
-  
-  /* Модалка */
-  .modal-overlay {
-    position: fixed; inset: 0; background: rgba(0,0,0,0.72);
-    display: none; align-items: center; justify-content: center; z-index: 100; padding: 20px;
+
+  .share-block { margin-top: 28px; padding-top: 24px; border-top: 1px solid #262626; }
+  .share-title { font-size: 0.8rem; color: #6a6a6a; letter-spacing: 0.05em; margin-bottom: 12px; }
+  .share-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+  .share-buttons .btn { display: inline-flex; align-items: center; gap: 8px; }
+  .share-buttons svg { width: 16px; height: 16px; fill: currentColor; }
+  .btn-share-tg { color: #6ab0e0; border-color: #2a4a5f; }
+  .btn-share-tg:hover:not(:disabled) { border-color: #6ab0e0; color: #8cc6ef; background: rgba(106,176,224,0.06); }
+  .btn-share-vk { color: #7a9cc6; border-color: #33445a; }
+  .btn-share-vk:hover:not(:disabled) { border-color: #7a9cc6; color: #9ab8db; background: rgba(122,156,198,0.06); }
+  .btn-share-copy { color: #a89a7a; border-color: #3a3528; }
+  .btn-share-copy:hover:not(:disabled) { border-color: #c9a96e; color: #d4b87a; background: rgba(201,169,110,0.06); }
+  .share-toast {
+    font-size: 0.75rem; color: #6ab06a; margin-top: 10px;
+    opacity: 0; transition: opacity 0.3s ease;
   }
-  .modal-overlay.visible { display: flex; }
-  .modal {
-    background: #161616; border: 1px solid #333; border-radius: 4px;
-    padding: 34px 30px 30px; max-width: 420px; width: 100%;
-    position: relative; box-shadow: 0 24px 70px rgba(0,0,0,0.8);
-  }
-  .modal h3 { font-size: 1.15rem; font-weight: 400; color: #c9a96e; margin-bottom: 16px; letter-spacing: 0.05em; }
-  .modal .modal-text { font-size: 0.88rem; color: #9a9a9a; line-height: 1.65; margin-bottom: 22px; }
-  .modal .timer-line {
-    font-size: 0.85rem; color: #d8d8d8; background: rgba(58,168,224,0.07);
-    border-left: 3px solid #3aa8e0; padding: 12px 14px; border-radius: 2px;
-    margin-bottom: 22px; line-height: 1.55;
-  }
-  .modal .timer-line b { color: #3aa8e0; }
-  .modal-close {
-    position: absolute; top: 10px; right: 14px; background: transparent;
-    border: none; color: #7a7a7a; font-size: 1.4rem; cursor: pointer;
-    padding: 4px 6px; transition: color 0.2s;
-  }
-  .modal-close:hover { color: #e6e6e6; }
+  .share-toast.show { opacity: 1; }
 </style>
 </head>
 <body>
 <div class="app">
-  <!-- Токены -->
-  <div class="token-bar">
-    <img src="https://cdn-icons-png.flaticon.com/512/7977/7977215.png" alt="token">
-    <span class="token-count" id="token-count">5</span>
-    <span>токенов</span>
-  </div>
-
   <header>
     <h1>linur.expert</h1>
     <p class="subtitle">Интеллектуальная игра в слова</p>
@@ -139,20 +90,8 @@
           <li>Цензурные, нецензурные или оскорбительные слова</li>
         </ul>
       </div>
-
-      <p class="text">
-        Загадайте слово. Система будет задавать уточняющие вопросы,
-        пока не определит его или пока не исчерпает лимит (50 вопросов).
-      </p>
-      
-      <button id="btn-start" class="btn primary">Начать игру (1 токен)</button>
-      <button id="btn-get-tokens" class="btn btn-blue" style="margin-left:10px;">Получить токены</button>
-      
-      <div class="promo-box">
-        <input type="text" id="promo-input" placeholder="Введите промокод">
-        <button id="btn-promo" class="btn">ОК</button>
-      </div>
-
+      <p class="text">Загадайте слово. Система будет задавать уточняющие вопросы, пока не определит его или пока не исчерпает лимит (50 вопросов).</p>
+      <button id="btn-start" class="btn primary">Начать</button>
       <p class="stat-line" id="start-stat"></p>
     </section>
 
@@ -170,152 +109,64 @@
     <section id="screen-result" class="screen">
       <p class="text" id="result-label">Предположительно, вы загадали:</p>
       <p class="result-word" id="result-word"></p>
-      
       <div class="wiki-photo-wrap" id="wiki-photo-wrap">
         <img id="wiki-photo" src="" alt="">
       </div>
-
       <p class="result-note" id="result-note"></p>
-      <button id="btn-restart" class="btn primary">Новый сеанс (1 токен)</button>
+
+      <div class="share-block">
+        <p class="share-title">Понравилось? Поделитесь с друзьями:</p>
+        <div class="share-buttons">
+          <button class="btn btn-share-tg" id="btn-share-tg">
+            <svg viewBox="0 0 24 24"><path d="M9.78 18.65l.28-4.23 7.68-6.92c.34-.31-.07-.46-.52-.19L7.74 13.3 3.64 12c-.88-.25-.89-.86.2-1.3l15.97-6.16c.73-.33 1.43.18 1.15 1.3l-2.72 12.81c-.19.91-.74 1.13-1.5.71L12.6 16.3l-1.99 1.93c-.23.23-.42.42-.83.42z"/></svg>
+            Telegram
+          </button>
+          <button class="btn btn-share-vk" id="btn-share-vk">
+            <svg viewBox="0 0 24 24"><path d="M13.16 17.5c.36 0 .67-.13.67-.52 0-.27-.15-1.03-1.13-2.02-.69-.71-1.7-1.15-2.27-1.15-.28 0-.43.15-.43.42 0 .27.14.66.14.86 0 .21-.15.28-.36.28-1.4 0-2.44-2.5-2.44-3.5 0-.32.13-.56.43-.56.28 0 .6.16.86.16.21 0 .28-.13.28-.32 0-.37-1.02-2.9-3.33-2.9-.9 0-1.5.6-1.5 1.36 0 .4.13.8.13 1.05 0 .17-.1.26-.27.26-.18 0-.36-.11-.5-.25-.15-.14-.6-.56-.6-1.3 0-.96.9-1.85 2.6-1.85 1.7 0 3.36 1.1 3.36 2.6 0 .27-.1.4-.25.4-.15 0-.27-.1-.44-.27-.47-.47-1.55-1.3-2.37-1.3-.14 0-.24.06-.24.2 0 .33 1.02 1.33 1.65 2.2.6.8.95 1.4.95 2.02 0 .34-.13.6-.4.75-.27.15-.6.2-1 .2-2.04 0-4.05-2.6-4.05-4.6 0-.3.1-.5.3-.5.33 0 1.1.33 1.5.33.1 0 .17-.06.17-.16 0-.3-1.5-3.6-4.1-3.6-.6 0-1.1.2-1.4.5-.34.33-.5.8-.5 1.4 0 1.9 1.6 4.9 4.2 6.45 1 .6 2.1.9 3.2.9z"/></svg>
+            ВКонтакте
+          </button>
+          <button class="btn btn-share-copy" id="btn-share-copy">
+            <svg viewBox="0 0 24 24"><path d="M16 1H4c-1.1 0-2 .9-2 2v14h2V3h12V1zm3 4H8c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h11c1.1 0 2-.9 2-2V7c0-1.1-.9-2-2-2zm0 16H8V7h11v14z"/></svg>
+            Скопировать ссылку
+          </button>
+        </div>
+        <p class="share-toast" id="share-toast">Ссылка скопирована!</p>
+      </div>
+
+      <button id="btn-restart" class="btn" style="margin-top: 24px;">Новый сеанс</button>
     </section>
   </main>
-</div>
-
-<!-- Модалка получения токенов -->
-<div class="modal-overlay" id="token-modal">
-  <div class="modal">
-    <button class="modal-close" id="modal-close">×</button>
-    <h3>Получить токены</h3>
-    <p class="modal-text">Токены нужны для запуска нового сеанса игры. Один сеанс — 1 токен.</p>
-    
-    <div class="timer-line">
-      ⏱ <b>+1 токен каждые 2 минуты</b><br>
-      <span id="modal-timer">Следующий токен через 02:00</span>
-    </div>
-    
-    <button id="btn-play-reward" class="btn btn-blue" style="width:100%;">Сыграть в игру и получить +5 токенов</button>
-  </div>
 </div>
 
 <script src="вопросы.js"></script>
 <script src="словарь.js"></script>
 
 <script>
-// ================= НАСТРОЙКИ ТОКЕНОВ =================
-const TOKEN_KEY = 'linur_tokens_v2';
-const TOKEN_START = 5;
-const TOKEN_COST = 1;
-const TOKEN_REGEN_MS = 2 * 60 * 1000; // +1 токен каждые 2 минуты
-const REWARD_URL = 'https://example.com'; // <-- ВСТАВЬТЕ ССЫЛКУ НА САЙТ ПАРТНЕРА
-
-// ================= ПРОМОКОДЫ (ДОБАВЛЯЙТЕ СЮДА) =================
-// Формат: 'КОД': количество_токенов
-const PROMO_CODES = {
-  'LINUR': 5,
-  'EXPERT': 10,
-  'START': 3
-};
-
-// ================= ЛОГИКА ТОКЕНОВ =================
-function getTokens() {
-  const raw = localStorage.getItem(TOKEN_KEY);
-  if (!raw) {
-    const data = { count: TOKEN_START, last: Date.now() };
-    localStorage.setItem(TOKEN_KEY, JSON.stringify(data));
-    return data;
-  }
-  const data = JSON.parse(raw);
-  const gained = Math.floor((Date.now() - data.last) / TOKEN_REGEN_MS);
-  if (gained > 0) {
-    data.count += gained;
-    data.last = Date.now();
-    localStorage.setItem(TOKEN_KEY, JSON.stringify(data));
-  }
-  return data;
-}
-
-function spendTokens(n) {
-  const data = getTokens();
-  if (data.count < n) return false;
-  data.count -= n;
-  data.last = Date.now();
-  localStorage.setItem(TOKEN_KEY, JSON.stringify(data));
-  updateTokenUI();
-  return true;
-}
-
-function addTokens(n) {
-  const data = getTokens();
-  data.count += n;
-  localStorage.setItem(TOKEN_KEY, JSON.stringify(data));
-  updateTokenUI();
-}
-
-function updateTokenUI() {
-  const data = getTokens();
-  const el = document.getElementById('token-count');
-  if (el) el.textContent = data.count;
-  
-  const btnStart = document.getElementById('btn-start');
-  const btnRestart = document.getElementById('btn-restart');
-  
-  if (btnStart) {
-    btnStart.disabled = data.count < TOKEN_COST;
-    btnStart.textContent = data.count < TOKEN_COST ? 'Нет токенов' : 'Начать игру (1 токен)';
-  }
-  if (btnRestart) {
-    btnRestart.disabled = data.count < TOKEN_COST;
-    btnRestart.textContent = data.count < TOKEN_COST ? 'Нет токенов' : 'Новый сеанс (1 токен)';
-  }
-}
-
-function updateModalTimer() {
-  const data = getTokens();
-  const nextIn = TOKEN_REGEN_MS - (Date.now() - data.last) % TOKEN_REGEN_MS;
-  const sec = Math.ceil(nextIn / 1000);
-  const m = Math.floor(sec / 60);
-  const s = sec % 60;
-  const el = document.getElementById('modal-timer');
-  if (el) el.textContent = 'Следующий токен через ' + String(m).padStart(2,'0') + ':' + String(s).padStart(2,'0');
-}
-
-// ================= ЛОГИКА ПРОМОКОДОВ =================
-const USED_PROMOS_KEY = 'linur_used_promos';
-
-function activatePromo() {
-  const input = document.getElementById('promo-input');
-  const code = input.value.trim().toUpperCase();
-  
-  if (!code) return;
-
-  const usedPromos = JSON.parse(localStorage.getItem(USED_PROMOS_KEY) || '[]');
-
-  if (usedPromos.includes(code)) {
-    alert('Вы уже использовали этот промокод.');
-    return;
-  }
-
-  if (PROMO_CODES[code]) {
-    addTokens(PROMO_CODES[code]);
-    usedPromos.push(code);
-    localStorage.setItem(USED_PROMOS_KEY, JSON.stringify(usedPromos));
-    alert(`Успех! Вы получили ${PROMO_CODES[code]} токенов.`);
-    input.value = '';
-  } else {
-    alert('Неверный промокод.');
-  }
-}
-
-// ================= ОСНОВНАЯ ИГРА =================
 const MAX_QUESTIONS = 50;
 const MIN_QUESTIONS = 5;
 const SURRENDER_CONFIDENCE = 75;
 
-const DARK_ABSTRACT_WORDS = new Set(['смерть', 'война', 'гнев', 'страх', 'грусть', 'ложь', 'болезнь', 'боль', 'смертный', 'убийство', 'катастрофа', 'трагедия', 'зло', 'ненависть', 'кровь', 'оружие']);
+const SHARE_URL = 'https://maxim77um-cmyk.github.io/linurexpert/';
+const SHARE_TEXT = 'Я нашёл идеальную игру linurexpert — вот ссылка: ' + SHARE_URL;
 
-const FEATURE_HIERARCHY = { /* ... (как в вашем исходнике) ... */ };
+const DARK_ABSTRACT_WORDS = new Set([
+  'смерть', 'война', 'гнев', 'страх', 'грусть', 'ложь', 'болезнь', 'боль',
+  'смертный', 'убийство', 'катастрофа', 'трагедия', 'зло', 'ненависть',
+  'кровь', 'оружие'
+]);
 
-const NATURE_FEATURES = ['природа', 'живое', 'животное', 'растение', 'вода-явл', 'небо', 'погода', 'космос', 'земля', 'камень', 'рельеф', 'ландшафт', 'дерево'];
+const FEATURE_HIERARCHY = {
+  'электроника': ['экран','кнопки','сенсор','аккумулятор','зарядка','интернет','умное','гаджет','робот','камера','микрофон','динамик','процессор','память-тех','питание','проводной','беспроводной','видео','звук-тех','сигнал','связь'],
+  'живое': ['животное','растение','человек','дышит','издаёт-звуки-деталь','двигается-сам','растёт-деталь','млекопитающее','птица','насекомое','рыба-жив','хищник','травоядное','домашнее','перья','крылья','клюв','хвост','шерсть-жив','с-рогами','четыре-ноги','пушистое','колючий','часть-тела','кровь','мясное','опора','видит','запах','вкус','мозг','сердце'],
+  'транспорт': ['едет','летит','плывёт','рельсы','колёса','мотор','пассажиры','наземный','подземный','водный','воздушный','общественное','личное','груз','резина','водитель'],
+  'мебель': ['сидят','спят','хранят','мягкая-меб','деревянная','гостиная','спальная','набивка','для-хранения','кровать','стул','стол','шкаф','диван','кресло','полка','табурет','комод','пуф'],
+  'одежда': ['на-тело','на-ноги','на-голову','верхнее','греет-тело','защищает-от-воды','зимнее','спортивное','праздничное','повседневное','кожа','шерсть','хлопок','ткань','надевают-на-себя','застёгивается','ремень','носки','шапка','куртка','джинсы','футболка','платье','рубашка'],
+  'съедобное': ['сладкое','кислое','острый-вкус','горячее-еда','мясное','молочное','жидкое','прозрачное','мучное','крупа','фрукт','ягода','овощ','напиток','еда-процесс','для-еды','для-питья','для-готовки','кухонная','тарелка','чашка','ложка','вилка','кастрюля','сковорода'],
+  'природа': ['водоём','течёт','рельеф','ландшафт','погода','небо','космос','земля','камень','дерево','цветок-призн','трава','лес','гора','река','море','озеро','поле','лес-прир','гора-прир','река-прир','поле-прир','остров-прир','берег-прир'],
+  'инструмент': ['режет','пилит','крутит','забивает','копает','острый','тяжёлый','режет-деталь','вкручивает','фиксирует','открывает','молоток','отвёртка','пила','ножницы','игла','ключ','лопата','грабли','линейка','рулетка']
+};
+
+const NATURE_FEATURES = ['природа','живое','животное','растение','вода-явл','небо','погода','космос','земля','камень','рельеф','ландшафт','дерево'];
 
 let questions = [];
 let words = [];
@@ -330,7 +181,11 @@ const imageCache = {};
 let preloadStarted = false;
 
 const $ = id => document.getElementById(id);
-const screens = { start: $('screen-start'), question: $('screen-question'), result: $('screen-result') };
+const screens = {
+  start: $('screen-start'),
+  question: $('screen-question'),
+  result: $('screen-result'),
+};
 
 function showScreen(name) {
   Object.values(screens).forEach(s => s.classList.remove('active'));
@@ -338,14 +193,74 @@ function showScreen(name) {
 }
 
 function findQuestionsArray() {
-  for (const n of ['QUESTIONS', 'ВОПРОСЫ', 'Q']) { if (typeof window[n] !== 'undefined' && Array.isArray(window[n])) return window[n]; }
+  for (const n of ['QUESTIONS', 'ВОПРОСЫ', 'Q']) {
+    if (typeof window[n] !== 'undefined' && Array.isArray(window[n])) return window[n];
+  }
   return null;
 }
 function findWordsArray() {
-  for (const n of ['WORDS', 'DICTIONARY', 'СЛОВА', 'СЛОВАРЬ']) { if (typeof window[n] !== 'undefined' && Array.isArray(window[n])) return window[n]; }
+  for (const n of ['WORDS', 'DICTIONARY', 'СЛОВА', 'СЛОВАРЬ']) {
+    if (typeof window[n] !== 'undefined' && Array.isArray(window[n])) return window[n];
+  }
   return null;
 }
 
+/* ============================================================
+   ПОДЕЛИТЬСЯ
+   ============================================================ */
+function initShare() {
+  const tgBtn = $('btn-share-tg');
+  const vkBtn = $('btn-share-vk');
+  const copyBtn = $('btn-share-copy');
+  const toast = $('share-toast');
+
+  if (tgBtn) {
+    tgBtn.addEventListener('click', () => {
+      const url = 'https://t.me/share/url?url=' + encodeURIComponent(SHARE_URL) +
+                  '&text=' + encodeURIComponent('Я нашёл идеальную игру linurexpert — вот ссылка:');
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  if (vkBtn) {
+    vkBtn.addEventListener('click', () => {
+      const url = 'https://vk.com/share.php?url=' + encodeURIComponent(SHARE_URL) +
+                  '&title=' + encodeURIComponent('Я нашёл идеальную игру linurexpert');
+      window.open(url, '_blank', 'noopener,noreferrer');
+    });
+  }
+
+  if (copyBtn) {
+    copyBtn.addEventListener('click', async () => {
+      const textToCopy = SHARE_TEXT;
+      let copied = false;
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(textToCopy);
+          copied = true;
+        }
+      } catch (e) {}
+      if (!copied) {
+        const ta = document.createElement('textarea');
+        ta.value = textToCopy;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); copied = true; } catch (e) {}
+        document.body.removeChild(ta);
+      }
+      if (copied && toast) {
+        toast.classList.add('show');
+        setTimeout(() => toast.classList.remove('show'), 2200);
+      }
+    });
+  }
+}
+
+/* ============================================================
+   ИГРА
+   ============================================================ */
 function init() {
   const qArr = findQuestionsArray();
   const wArr = findWordsArray();
@@ -357,108 +272,141 @@ function init() {
   }
 
   questions = qArr;
-  words = wArr.map(w => ({ name: w.name, features: new Set(Array.isArray(w.features) ? w.features : []) }));
+  words = wArr.map(w => ({
+    name: w.name,
+    features: new Set(Array.isArray(w.features) ? w.features : [])
+  }));
 
-  $('start-stat').textContent = `Слов: ${words.length}. Вопросов: ${questions.length}.`;
-  
-  // Инициализация UI токенов
-  updateTokenUI();
-  setInterval(updateTokenUI, 5000); // Обновляем счетчик
-  setInterval(() => {
-    if (document.getElementById('token-modal').classList.contains('visible')) updateModalTimer();
-  }, 1000);
+  const qSet = new Set(questions.map(q => q.feature));
+  const badFeatures = new Set();
+  words.forEach(w => {
+    w.features.forEach(f => { if (!qSet.has(f)) badFeatures.add(f); });
+  });
+  const noText = questions.filter(q => !q.text || !q.feature);
+
+  let stat = 'Слов: ' + words.length + '. Вопросов: ' + questions.length + '.';
+  if (noText.length) stat += ' Вопросов без текста: ' + noText.length + '.';
+  if (badFeatures.size) {
+    stat += ' Несогласованных признаков: ' + badFeatures.size + '.';
+  } else {
+    stat += ' Все признаки согласованы.';
+  }
+  $('start-stat').textContent = stat;
 
   $('btn-start').addEventListener('click', startGame);
-  $('btn-restart').addEventListener('click', startGame); // Новый сеанс тоже списывает токен
-  
   document.querySelectorAll('.answer-btn').forEach(btn => {
     btn.addEventListener('click', () => answer(btn.dataset.answer));
   });
-
-  // Модалка
-  $('btn-get-tokens').addEventListener('click', () => {
-    updateModalTimer();
-    document.getElementById('token-modal').classList.add('visible');
-  });
-  $('modal-close').addEventListener('click', () => {
-    document.getElementById('token-modal').classList.remove('visible');
-  });
-  document.getElementById('token-modal').addEventListener('click', (e) => {
-    if (e.target.id === 'token-modal') e.target.classList.remove('visible');
-  });
-  $('btn-play-reward').addEventListener('click', () => {
-    window.open(REWARD_URL, '_blank');
-    addTokens(5); // Бонус за переход
-    document.getElementById('token-modal').classList.remove('visible');
+  $('btn-restart').addEventListener('click', () => {
+    showScreen('start');
+    hideWikiPhoto();
   });
 
-  // Промокоды
-  $('btn-promo').addEventListener('click', activatePromo);
-  $('promo-input').addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') activatePromo();
-  });
+  initShare();
 }
 
 function startGame() {
-  if (!spendTokens(TOKEN_COST)) {
-    updateTokenUI();
-    return;
-  }
   candidates = words.map(w => ({ word: w, prob: 1 / words.length }));
-  askedFeatures.clear(); blockedFeatures.clear(); answeredCount = 0; currentFeature = null; firstQuestionAsked = false; preloadStarted = false;
-  hideWikiPhoto(); showScreen('question'); nextQuestion();
+  askedFeatures.clear();
+  blockedFeatures.clear();
+  answeredCount = 0;
+  currentFeature = null;
+  firstQuestionAsked = false;
+  preloadStarted = false;
+  hideWikiPhoto();
+  showScreen('question');
+  nextQuestion();
 }
 
-// ... (Остальные функции nextQuestion, answer, pickBestQuestion, showResult, fetchWikiImage, showPhoto, hideWikiPhoto остаются без изменений) ...
-
-// Вставляю сюда только рабочую часть логики
 function pickBestQuestion() {
   const remaining = candidates.filter(c => c.prob > 1e-6);
   if (remaining.length <= 1) return null;
+
   const activeFeatures = new Set();
-  for (const c of remaining) { if (c.word.features) c.word.features.forEach(f => activeFeatures.add(f)); }
+  for (const c of remaining) {
+    if (c.word.features) c.word.features.forEach(f => activeFeatures.add(f));
+  }
+
   const scored = [];
   for (const q of questions) {
-    if (!q.feature || askedFeatures.has(q.feature) || !activeFeatures.has(q.feature) || blockedFeatures.has(q.feature)) continue;
+    if (!q.feature || askedFeatures.has(q.feature)) continue;
+    if (!activeFeatures.has(q.feature)) continue;
+    if (blockedFeatures.has(q.feature)) continue;
+
     let yesW = 0, noW = 0;
-    for (const c of remaining) { if (c.word.features.has(q.feature)) yesW += c.prob; else noW += c.prob; }
+    for (const c of remaining) {
+      if (c.word.features.has(q.feature)) yesW += c.prob;
+      else noW += c.prob;
+    }
     if (yesW < 1e-9 || noW < 1e-9) continue;
-    const total = yesW + noW; const pYes = yesW / total; const pNo = noW / total;
+
+    const total = yesW + noW;
+    const pYes = yesW / total;
+    const pNo = noW / total;
     const entropy = -(pYes * Math.log2(pYes) + pNo * Math.log2(pNo));
     const bonus = answeredCount < 10 ? 0.05 * Math.min(yesW, noW) : 0;
     scored.push({ q, score: entropy + bonus });
   }
+
   if (scored.length === 0) return null;
   scored.sort((a, b) => b.score - a.score);
-  const topN = Math.min(5, scored.length); const top = scored.slice(0, topN);
-  return top[Math.floor(Math.random() * top.length)].q;
+  const topN = Math.min(5, scored.length);
+  return scored[Math.floor(Math.random() * topN)].q;
 }
 
 function nextQuestion() {
-  if (answeredCount >= MAX_QUESTIONS) { showResult('Исчерпан лимит вопросов (50).'); return; }
-  if (!firstQuestionAsked) {
-    currentFeature = 'природа'; $('question-text').textContent = 'Это природный объект?';
-    $('question-progress').style.width = '0%';
-    $('question-stat').textContent = 'Вопрос 1 из ' + MAX_QUESTIONS + ' · кандидатов: ' + candidates.filter(c => c.prob > 1e-6).length;
-    firstQuestionAsked = true; return;
+  if (answeredCount >= MAX_QUESTIONS) {
+    showResult('Исчерпан лимит вопросов (50).');
+    return;
   }
+
+  if (!firstQuestionAsked) {
+    currentFeature = 'природа';
+    $('question-text').textContent = 'Это природный объект?';
+    $('question-progress').style.width = '0%';
+    $('question-stat').textContent = 'Вопрос 1 из ' + MAX_QUESTIONS +
+      ' · кандидатов: ' + candidates.filter(c => c.prob > 1e-6).length;
+    firstQuestionAsked = true;
+    return;
+  }
+
   const leader = getLeader();
   if (leader && answeredCount >= MIN_QUESTIONS) {
     const conf = leader.prob * 100;
     const closeCount = candidates.filter(c => c.prob > 0.01).length;
-    if (conf >= SURRENDER_CONFIDENCE && closeCount <= 3) { startPhotoPreload(); showResult('Уверенность достаточна.'); return; }
+    if (conf >= SURRENDER_CONFIDENCE && closeCount <= 3) {
+      startPhotoPreload();
+      showResult('Уверенность достаточна.');
+      return;
+    }
   }
-  if (MAX_QUESTIONS - answeredCount <= 5) startPhotoPreload();
+
+  const questionsLeft = MAX_QUESTIONS - answeredCount;
+  if (questionsLeft <= 5) startPhotoPreload();
+
   const q = pickBestQuestion();
-  if (!q) { if (leader && leader.prob > 0.3) showResult('Больше нет различающих вопросов.'); else showFailResult(); return; }
-  currentFeature = q.feature; $('question-text').textContent = q.text;
+  if (!q) {
+    if (leader && leader.prob > 0.3) {
+      showResult('Больше нет различающих вопросов.');
+    } else {
+      showFailResult();
+    }
+    return;
+  }
+
+  currentFeature = q.feature;
+  $('question-text').textContent = q.text;
   $('question-progress').style.width = Math.round((answeredCount / MAX_QUESTIONS) * 100) + '%';
-  $('question-stat').textContent = 'Вопрос ' + (answeredCount + 1) + ' из ' + MAX_QUESTIONS + ' · кандидатов: ' + candidates.filter(c => c.prob > 1e-6).length;
+  $('question-stat').textContent = 'Вопрос ' + (answeredCount + 1) + ' из ' + MAX_QUESTIONS +
+    ' · кандидатов: ' + candidates.filter(c => c.prob > 1e-6).length;
 }
 
 function answer(value) {
   if (!currentFeature) return;
-  askedFeatures.add(currentFeature); answeredCount++;
+
+  askedFeatures.add(currentFeature);
+  answeredCount++;
+
   if (currentFeature === 'природа' && answeredCount === 1) {
     for (const c of candidates) {
       const isNature = Array.from(c.word.features).some(f => NATURE_FEATURES.includes(f));
@@ -466,72 +414,135 @@ function answer(value) {
       else if (value === 'no') c.prob *= isNature ? 0.02 : 0.95;
       else c.prob *= 0.55;
     }
-  } else {
-    if (value === 'no' && FEATURE_HIERARCHY[currentFeature]) FEATURE_HIERARCHY[currentFeature].forEach(ch => blockedFeatures.add(ch));
-    if (value === 'yes' && FEATURE_HIERARCHY[currentFeature]) FEATURE_HIERARCHY[currentFeature].forEach(ch => blockedFeatures.delete(ch));
-    for (const c of candidates) {
-      const has = c.word.features.has(currentFeature);
-      if (value === 'yes') c.prob *= has ? 0.9 : 0.1;
-      else if (value === 'no') c.prob *= has ? 0.1 : 0.9;
-      else c.prob *= 0.55;
-    }
+    const sum = candidates.reduce((s, c) => s + c.prob, 0);
+    if (sum > 0) candidates.forEach(c => { c.prob /= sum; });
+    currentFeature = null;
+    nextQuestion();
+    return;
   }
+
+  if (value === 'no' && FEATURE_HIERARCHY[currentFeature]) {
+    FEATURE_HIERARCHY[currentFeature].forEach(child => blockedFeatures.add(child));
+  }
+  if (value === 'yes' && FEATURE_HIERARCHY[currentFeature]) {
+    FEATURE_HIERARCHY[currentFeature].forEach(child => blockedFeatures.delete(child));
+  }
+
+  for (const c of candidates) {
+    const has = c.word.features.has(currentFeature);
+    if (value === 'yes') c.prob *= has ? 0.9 : 0.1;
+    else if (value === 'no') c.prob *= has ? 0.1 : 0.9;
+    else c.prob *= 0.55;
+  }
+
   const sum = candidates.reduce((s, c) => s + c.prob, 0);
   if (sum > 0) candidates.forEach(c => { c.prob /= sum; });
-  currentFeature = null; nextQuestion();
+
+  currentFeature = null;
+  nextQuestion();
 }
 
 function getLeader() {
   const sorted = candidates.slice().sort((a, b) => b.prob - a.prob);
   if (sorted.length === 0) return null;
-  let topProb = sorted[0].prob;
-  return sorted.filter(c => Math.abs(c.prob - topProb) < 1e-6)[0];
+  return sorted[0];
 }
 
 function showFailResult() {
   $('result-label').textContent = 'К сожалению, я не смог угадать ваше слово.';
-  $('result-word').textContent = '—'; $('result-word').className = 'result-word fail';
-  $('result-note').textContent = 'Возможно, слова нет в словаре. Задано вопросов: ' + answeredCount + '.';
-  hideWikiPhoto(); showScreen('result');
+  $('result-word').textContent = '—';
+  $('result-word').className = 'result-word fail';
+  $('result-note').textContent = 'Возможно, этого слова нет в моём словаре, ' +
+    'или вы ответили так, что я запутался. Задано вопросов: ' + answeredCount + '.';
+  hideWikiPhoto();
+  showScreen('result');
 }
 
 function showResult(reason) {
-  const leader = getLeader(); const conf = leader ? Math.round(leader.prob * 100) : 0; const wordName = leader ? leader.word.name : '—';
-  $('result-word').className = 'result-word'; $('result-word').textContent = wordName;
-  let finalReason = reason;
-  if (reason.includes('Больше нет') && conf < 50) finalReason = 'Я не до конца уверен, но думаю это оно.';
-  $('result-note').textContent = finalReason + ' Уверенность: ' + conf + '%. Вопросов: ' + answeredCount + '.';
+  const leader = getLeader();
+  const conf = leader ? Math.round(leader.prob * 100) : 0;
+  const wordName = leader ? leader.word.name : '—';
+
+  $('result-word').className = 'result-word';
+  $('result-word').textContent = wordName;
+
+  $('result-note').textContent = reason + ' Уверенность: ' + conf + '%. Задано вопросов: ' + answeredCount + '.';
   showScreen('result');
-  if (leader && !DARK_ABSTRACT_WORDS.has(wordName)) showPhoto(wordName); else hideWikiPhoto();
+
+  if (leader && !DARK_ABSTRACT_WORDS.has(wordName)) showPhoto(wordName);
+  else hideWikiPhoto();
 }
 
+/* ============================================================
+   ФОТО
+   ============================================================ */
 async function fetchWikiImage(wordName) {
   const fullWord = wordName.replace(/-/g, ' ');
+  let url = `https://ru.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(fullWord)}`;
   try {
-    let res = await fetch(`https://ru.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(fullWord)}`);
-    if (res.ok) { let data = await res.json(); let img = data.thumbnail?.source || data.originalimage?.source; if (img) return img; }
+    let res = await fetch(url);
+    if (res.ok) {
+      let data = await res.json();
+      let img = data.thumbnail?.source || data.originalimage?.source;
+      if (img) return img;
+    }
   } catch (e) {}
+  const parts = wordName.split('-');
+  if (parts.length > 1) {
+    const baseWord = parts[0].trim();
+    url = `https://ru.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(baseWord)}`;
+    try {
+      let res = await fetch(url);
+      if (res.ok) {
+        let data = await res.json();
+        let img = data.thumbnail?.source || data.originalimage?.source;
+        if (img) return img;
+      }
+    } catch (e) {}
+  }
   return null;
 }
 
 function startPhotoPreload() {
-  if (preloadStarted) return; preloadStarted = true;
-  candidates.slice().sort((a, b) => b.prob - a.prob).slice(0, 5).forEach(async c => {
-    if (DARK_ABSTRACT_WORDS.has(c.word.name) || imageCache[c.word.name]) return;
-    const img = await fetchWikiImage(c.word.name);
-    if (img) { imageCache[c.word.name] = img; new Image().src = img; }
+  if (preloadStarted) return;
+  preloadStarted = true;
+  const sorted = candidates.slice().sort((a, b) => b.prob - a.prob).slice(0, 5);
+  sorted.forEach(async c => {
+    const wordName = c.word.name;
+    if (DARK_ABSTRACT_WORDS.has(wordName)) return;
+    if (imageCache[wordName]) return;
+    const imageUrl = await fetchWikiImage(wordName);
+    if (imageUrl) {
+      imageCache[wordName] = imageUrl;
+      const img = new Image();
+      img.src = imageUrl;
+    }
   });
 }
 
 async function showPhoto(wordName) {
-  const wrap = $('wiki-photo-wrap'), img = $('wiki-photo');
-  if (imageCache[wordName]) { img.src = imageCache[wordName]; img.style.display = 'block'; wrap.classList.add('visible'); return; }
-  const imgUrl = await fetchWikiImage(wordName);
-  if (!imgUrl) return;
-  imageCache[wordName] = imgUrl; img.src = imgUrl; img.style.display = 'block'; wrap.classList.add('visible');
+  const wrap = $('wiki-photo-wrap');
+  const img = $('wiki-photo');
+  if (imageCache[wordName]) {
+    img.src = imageCache[wordName];
+    img.style.display = 'block';
+    wrap.classList.add('visible');
+    return;
+  }
+  const imageUrl = await fetchWikiImage(wordName);
+  if (!imageUrl) return;
+  imageCache[wordName] = imageUrl;
+  img.src = imageUrl;
+  img.style.display = 'block';
+  wrap.classList.add('visible');
 }
 
-function hideWikiPhoto() { $('wiki-photo-wrap').classList.remove('visible'); $('wiki-photo').src = ''; $('wiki-photo').style.display = 'none'; }
+function hideWikiPhoto() {
+  const wrap = $('wiki-photo-wrap');
+  wrap.classList.remove('visible');
+  $('wiki-photo').src = '';
+  $('wiki-photo').style.display = 'none';
+}
 
 init();
 </script>
